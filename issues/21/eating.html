@@ -108,7 +108,6 @@
         .debug-log { margin-top: 1rem; background: #2e2a26; color: #d9cfc4; border-radius: 14px; padding: 0.8rem 1rem; font-size: 0.78rem; font-family: monospace; max-height: 200px; overflow-y: auto; white-space: pre-wrap; word-break: break-all; }
         .debug-log:empty { display: none; }
 
-        /* ===== 历史记录样式 ===== */
         .history-panel { background: #ffffff; border-radius: 28px; border: 1px solid #f0e2d4; box-shadow: 0 6px 16px rgba(170, 140, 110, 0.08); padding: 1.6rem 1.8rem; margin-top: 1rem; }
         .history-panel .history-toolbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.8rem; margin-bottom: 1.2rem; }
         .history-panel h2 { font-size: 1.35rem; font-weight: 500; color: #6b4e3a; display: flex; align-items: center; gap: 8px; }
@@ -377,7 +376,6 @@
                 return ghSettings.token && ghSettings.token.trim() !== '' ? ghSettings.token.trim() : DEFAULT_TOKEN;
             }
 
-            // 内存数据：当前选中日期的数据
             let data = {
                 breakfast: { plan: '', record: '' },
                 lunch: { plan: '', record: '' },
@@ -386,14 +384,11 @@
                 pumpLogs: []
             };
 
-            // 当前选中日期（YYYY-MM-DD），默认今天
             let selectedDate = todayStr();
-
-            // 当前活动标签: 'meal' | 'pump' | 'history'
             let activeTab = 'meal';
 
-            // 防止吸奶自动保存期间重复提交
             let pumpSaving = false;
+            let pulling = false; // 防止并发拉取
 
             function todayStr() {
                 const now = new Date();
@@ -437,14 +432,38 @@
             }
 
             function displayCurrentDate() {
-                const picker = document.getElementById('datePicker');
-                picker.value = selectedDate;
+                document.getElementById('datePicker').value = selectedDate;
             }
 
             function setSyncStatus(text, type = 'ok') {
                 const dot = document.getElementById('syncDot');
                 dot.className = 'sync-dot ' + (type === 'syncing' ? 'syncing' : type === 'error' ? 'error' : '');
                 document.getElementById('syncStatusText').textContent = text;
+            }
+
+            // ===== 拉取封装：自动与手动共用 =====
+            async function pullForTab(type, { silent = false } = {}) {
+                if (pulling) return;
+                if (type !== 'meal' && type !== 'pump') return;
+                pulling = true;
+                const typeLabel = type === 'meal' ? '用餐' : '吸奶';
+                if (!silent) setSyncStatus(`正在拉取 ${selectedDate} 的${typeLabel}数据…`, 'syncing');
+                try {
+                    const remote = await pullDayData(type);
+                    if (type === 'meal') {
+                        if (remote) mergeMealData(remote); else clearMealOnly();
+                        refreshMealDisplays();
+                    } else {
+                        if (remote) mergePumpData(remote); else data.pumpLogs = [];
+                        renderPumpList();
+                    }
+                    setSyncStatus(`拉取完成: ${selectedDate} ${typeLabel}${remote ? '✓' : ' (无记录)'}`);
+                } catch (err) {
+                    console.error(err);
+                    setSyncStatus('拉取失败: ' + err.message, 'error');
+                } finally {
+                    pulling = false;
+                }
             }
 
             function switchTab(tab) {
@@ -461,9 +480,11 @@
 
                 if (tab === 'meal') {
                     mealView.classList.add('active'); mealBtn.classList.add('active');
+                    pullForTab('meal'); // 切换时自动拉取
                 } else if (tab === 'pump') {
                     pumpView.classList.add('active'); pumpBtn.classList.add('active');
                     renderPumpList();
+                    pullForTab('pump'); // 切换时自动拉取
                 } else if (tab === 'history') {
                     historyView.classList.add('active'); historyBtn.classList.add('active');
                 }
@@ -590,7 +611,6 @@
                 btn.style.cursor = saving ? 'not-allowed' : 'pointer';
             }
 
-            // 记录吸奶：录入后自动提交吸奶数据到 GitHub（仅吸奶 Issue）
             async function addPumpLog() {
                 if (pumpSaving) return;
                 const startTime = document.getElementById('pumpStartTime').value;
@@ -599,12 +619,10 @@
                 if (!startTime || !endTime) { alert('请填写开始时间和完成时间'); return; }
                 if (amount <= 0) { alert('吸奶量请填写大于0的数字'); return; }
 
-                // 1. 先加入内存并渲染
                 data.pumpLogs.push({ id: generateId(), startTime, endTime, amount, nextReminder: calcNextReminder(startTime) });
                 renderPumpList();
                 document.getElementById('pumpAmount').value = '';
 
-                // 2. 自动提交到 GitHub
                 setPumpBtnSaving(true);
                 setSyncStatus(`已录入吸奶，正在自动保存 ${selectedDate} 吸奶数据…`, 'syncing');
                 try {
@@ -635,9 +653,6 @@
                 }
             }
 
-            // ======================================================
-            // GitHub API
-            // ======================================================
             const GH_API = 'https://api.github.com';
 
             function buildMealCommentBody() {
@@ -665,9 +680,7 @@
                     'Accept': 'application/vnd.github+json',
                     ...(options.headers || {})
                 };
-                if (options.body) {
-                    headers['Content-Type'] = 'application/json';
-                }
+                if (options.body) headers['Content-Type'] = 'application/json';
                 logDebug(`→ ${method} ${url}`);
                 const resp = await fetch(url, { ...options, headers });
                 logDebug(`← ${resp.status} ${resp.statusText}`);
@@ -798,15 +811,19 @@
                 renderPumpList();
             }
 
+            // 日期切换：清空并自动拉取当前活动标签页数据（若在历史页则切回时再拉）
             async function onDateChange(newDate) {
                 selectedDate = newDate || todayStr();
                 clearCurrentData();
-                setSyncStatus(`已切换到 ${selectedDate}，点击「拉取当日数据」加载`);
+                if (activeTab === 'meal') {
+                    await pullForTab('meal');
+                } else if (activeTab === 'pump') {
+                    await pullForTab('pump');
+                } else {
+                    setSyncStatus(`已切换到 ${selectedDate}，切到用餐或吸奶标签会自动拉取`);
+                }
             }
 
-            // ======================================================
-            // 历史记录（按日合并用餐 + 吸奶）
-            // ======================================================
             let historyLoading = false;
 
             async function loadHistory() {
@@ -942,9 +959,6 @@
                 })[m]);
             }
 
-            // ======================================================
-            // 事件绑定
-            // ======================================================
             function bindEvents() {
                 document.addEventListener('click', (e) => {
                     const target = e.target.closest('button');
@@ -984,6 +998,7 @@
                     }
                 });
 
+                // 手动拉取：复用 pullForTab
                 document.getElementById('pullBtn').addEventListener('click', async () => {
                     clearDebugLog();
                     if (activeTab === 'history') {
@@ -991,22 +1006,7 @@
                         return;
                     }
                     const type = activeTab === 'pump' ? 'pump' : 'meal';
-                    const typeLabel = type === 'meal' ? '用餐' : '吸奶';
-                    setSyncStatus(`正在拉取 ${selectedDate} 的${typeLabel}数据…`, 'syncing');
-                    try {
-                        const remote = await pullDayData(type);
-                        if (type === 'meal') {
-                            if (remote) mergeMealData(remote); else clearMealOnly();
-                            refreshMealDisplays();
-                        } else {
-                            if (remote) mergePumpData(remote); else data.pumpLogs = [];
-                            renderPumpList();
-                        }
-                        setSyncStatus(`拉取完成: ${selectedDate} ${typeLabel}${remote ? '✓' : ' (无记录)'}`);
-                    } catch (err) {
-                        console.error(err);
-                        setSyncStatus('拉取失败: ' + err.message, 'error');
-                    }
+                    await pullForTab(type);
                 });
 
                 document.getElementById('pushBtn').addEventListener('click', async () => {
@@ -1075,6 +1075,9 @@
                 bindEvents();
                 updateLastUpdateTime();
                 setInterval(() => renderPumpList(), 30000);
+
+                // 初始加载：默认在用餐标签，自动拉取一次
+                pullForTab('meal');
             }
 
             init();
