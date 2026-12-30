@@ -12,6 +12,7 @@
         h1 { font-size: 1.9rem; font-weight: 500; letter-spacing: 2px; color: #7b5e4b; display: flex; align-items: center; gap: 10px; border-left: 8px solid #d9b8a0; padding-left: 1.2rem; }
         h1 small { font-size: 0.95rem; font-weight: 300; color: #b2957a; letter-spacing: 1px; }
         .date-badge { background: #efe5da; padding: 0.35rem 1.1rem; border-radius: 40px; font-weight: 400; color: #6b4e3a; font-size: 0.9rem; display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+        .date-badge input[type="date"] { border: none; background: transparent; font-family: inherit; font-size: 0.9rem; color: #6b4e3a; outline: none; cursor: pointer; }
         .subhead { color: #b2957a; margin-bottom: 1.6rem; padding-left: 1.8rem; font-style: italic; font-size: 0.9rem; }
         .tab-bar { display: flex; gap: 0.8rem; margin-bottom: 1.8rem; padding-left: 1.8rem; flex-wrap: wrap; }
         .tab-btn { background: #ffffff; border: 1.5px solid #e0d2c4; padding: 0.7rem 1.8rem; border-radius: 50px; font-size: 1rem; font-weight: 500; color: #8a7a6a; cursor: pointer; transition: all 0.2s; display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 2px 6px rgba(160, 130, 100, 0.06); letter-spacing: 0.5px; }
@@ -104,8 +105,43 @@
         .modal .form-group input:focus { border-color: #b99e87; box-shadow: 0 0 0 3px rgba(185, 158, 135, 0.12); }
         .modal-actions { display: flex; justify-content: flex-end; gap: 0.7rem; margin-top: 1.4rem; }
         .hidden { display: none !important; }
-        .debug-log { margin-top: 1rem; background: #2e2a26; color: #d9cfc4; border-radius: 14px; padding: 0.8rem 1rem; font-size: 0.78rem; font-family: monospace; max-height: 240px; overflow-y: auto; white-space: pre-wrap; word-break: break-all; }
+        .debug-log { margin-top: 1rem; background: #2e2a26; color: #d9cfc4; border-radius: 14px; padding: 0.8rem 1rem; font-size: 0.78rem; font-family: monospace; max-height: 200px; overflow-y: auto; white-space: pre-wrap; word-break: break-all; }
         .debug-log:empty { display: none; }
+
+        /* ===== 历史记录样式 ===== */
+        .history-panel { background: #ffffff; border-radius: 28px; border: 1px solid #f0e2d4; box-shadow: 0 6px 16px rgba(170, 140, 110, 0.08); padding: 1.6rem 1.8rem; margin-top: 1rem; }
+        .history-panel .history-toolbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.8rem; margin-bottom: 1.2rem; }
+        .history-panel h2 { font-size: 1.35rem; font-weight: 500; color: #6b4e3a; display: flex; align-items: center; gap: 8px; }
+        .history-list { display: flex; flex-direction: column; gap: 0.9rem; }
+        .history-day { background: #fefcf9; border-radius: 20px; border: 1px solid #e9dbcf; overflow: hidden; }
+        .history-day-header { background: #f7ede4; padding: 0.7rem 1.1rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.4rem; border-bottom: 1px dashed #e3cfbe; }
+        .history-day-date { font-weight: 600; color: #6b4e3a; display: flex; align-items: center; gap: 8px; font-size: 0.98rem; }
+        .history-day-date .today-badge { background: #d9b8a0; color: #3e2e25; font-size: 0.7rem; padding: 0.1rem 0.6rem; border-radius: 20px; font-weight: 500; }
+        .history-day-times { font-size: 0.8rem; color: #8a7a6a; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+        .history-day-body { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.8rem; padding: 1rem 1.1rem; }
+        @media (max-width: 700px) { .history-day-body { grid-template-columns: 1fr; } }
+        .history-meal-col { background: #ffffff; border-radius: 14px; padding: 0.7rem 0.8rem; border: 1px solid #eef3ee; border-left: 4px solid #c7af9b; }
+        .history-meal-col .meal-name { font-size: 0.85rem; font-weight: 600; color: #6b4e3a; margin-bottom: 0.4rem; display: flex; align-items: center; gap: 4px; }
+        .history-meal-col .meal-plan, .history-meal-col .meal-record { font-size: 0.82rem; line-height: 1.45; word-break: break-word; white-space: pre-wrap; padding: 0.15rem 0; }
+        .history-meal-col .meal-plan { color: #8a7a6a; border-bottom: 1px dashed #f0e3d5; padding-bottom: 0.3rem; margin-bottom: 0.3rem; }
+        .history-meal-col .meal-plan::before { content: "📋 计划: "; font-weight: 500; color: #b2957a; }
+        .history-meal-col .meal-record::before { content: "✅ 实际: "; font-weight: 500; color: #7b9e7b; }
+        .history-meal-col .meal-record { color: #3e2e25; }
+        .history-pump-section { margin: 0 1.1rem 1rem; background: #ffffff; border-radius: 14px; border: 1px solid #eef3ee; border-left: 4px solid #b8cfb8; padding: 0.8rem 0.9rem; }
+        .history-pump-section .pump-title { font-size: 0.85rem; font-weight: 600; color: #4e6b4e; margin-bottom: 0.5rem; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+        .history-pump-list { display: flex; flex-direction: column; gap: 0.35rem; }
+        .history-pump-item { font-size: 0.82rem; color: #3e2e25; display: flex; flex-wrap: wrap; gap: 0.4rem 1rem; align-items: baseline; padding: 0.25rem 0; border-bottom: 1px dashed #f0f5f0; }
+        .history-pump-item:last-child { border-bottom: none; }
+        .history-pump-item .hp-time { color: #4e6b4e; font-weight: 500; }
+        .history-pump-item .hp-amount { background: #e9f0e9; padding: 0.05rem 0.6rem; border-radius: 20px; color: #3e5a3e; font-size: 0.8rem; }
+        .history-pump-empty { font-size: 0.82rem; color: #cbb9aa; font-style: italic; }
+        .history-empty { text-align: center; padding: 2.5rem 1rem; color: #b2957a; font-style: italic; font-size: 0.92rem; }
+        .history-loading { text-align: center; padding: 2rem 1rem; color: #a88b72; font-size: 0.9rem; }
+        .history-loading::after { content: " ⏳"; display: inline-block; animation: spin 1.2s linear infinite; }
+        @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        .btn-refresh-history { background: #ffffff; border: 1px solid #dccbbc; padding: 0.45rem 1.2rem; border-radius: 40px; font-size: 0.82rem; font-weight: 500; color: #6b4e3a; cursor: pointer; transition: 0.15s; display: inline-flex; align-items: center; gap: 5px; }
+        .btn-refresh-history:hover { background: #f5ede5; border-color: #c7af9b; }
+        .btn-refresh-history:disabled { opacity: 0.5; cursor: not-allowed; }
     </style>
 </head>
 <body>
@@ -113,7 +149,7 @@
 
         <div class="header">
             <h1>🥣 月子记录 <small>三餐 · 吸奶</small></h1>
-            <span class="date-badge">📅 <span id="currentDate"></span></span>
+            <span class="date-badge">📅 <input type="date" id="datePicker"></span>
         </div>
         <div class="subhead">少食多餐 · 温补为宜 · 按需吸奶</div>
 
@@ -123,7 +159,7 @@
                 <span id="syncStatusText">本地数据已就绪</span>
             </span>
             <div style="display:flex; gap:0.6rem; flex-wrap:wrap;">
-                <button class="sync-btn" id="pullBtn">⬇ 拉取今日数据</button>
+                <button class="sync-btn" id="pullBtn">⬇ 拉取当日数据</button>
                 <button class="sync-btn" id="pushBtn">⬆ 保存到 GitHub</button>
                 <button class="sync-btn" id="settingsBtn">⚙ 设置</button>
                 <button class="sync-btn" id="debugBtn" title="显示详细同步信息">🔍 诊断</button>
@@ -134,6 +170,7 @@
         <div class="tab-bar">
             <button class="tab-btn active" id="tabMealBtn"><span class="tab-icon">🍽️</span> 用餐情况</button>
             <button class="tab-btn" id="tabPumpBtn"><span class="tab-icon">🍼</span> 吸奶情况</button>
+            <button class="tab-btn" id="tabHistoryBtn"><span class="tab-icon">📜</span> 历史记录</button>
         </div>
 
         <!-- ========== 用餐视图 ========== -->
@@ -254,7 +291,7 @@
         <div class="view" id="pumpView">
             <div class="pump-header-info">
                 <h2>🍼 吸奶记录 · 3小时提醒</h2>
-                <span class="total-amount-badge">今日累计 <strong id="totalPumpAmount">0</strong> ml</span>
+                <span class="total-amount-badge">当日累计 <strong id="totalPumpAmount">0</strong> ml</span>
             </div>
             <div class="pump-form">
                 <div class="form-row">
@@ -280,10 +317,23 @@
             </div>
         </div>
 
+        <!-- ========== 历史记录视图 ========== -->
+        <div class="view" id="historyView">
+            <div class="history-panel">
+                <div class="history-toolbar">
+                    <h2>📜 历史记录（用餐 + 吸奶）</h2>
+                    <button class="btn-refresh-history" id="refreshHistoryBtn">🔄 刷新历史</button>
+                </div>
+                <div id="historyContent">
+                    <div class="history-empty">点击右上角「刷新历史」从 GitHub 加载所有历史记录</div>
+                </div>
+            </div>
+        </div>
+
         <div class="global-actions">
-            <div class="status-message">💾 数据自动保存到浏览器</div>
+            <div class="status-message">💾 数据保存在 GitHub</div>
             <div class="save-indicator">✨ 上次更新: <span id="lastUpdateTime">刚刚</span></div>
-            <button class="reset-btn" id="resetAllBtn">🔄 重置今日所有</button>
+            <button class="reset-btn" id="resetAllBtn">🔄 重置当前日期所有</button>
         </div>
         <div class="footer-note">月子期间注意保暖，少食生冷，按需吸奶。</div>
     </div>
@@ -317,7 +367,6 @@
     <script>
         (function() {
             const MEALS = ['breakfast', 'lunch', 'dinner'];
-            const LOCAL_STORAGE_KEY = 'yuezi_diet_and_pump_v2';
             const SETTINGS_KEY = 'yuezi_github_settings_v1';
             const DEFAULT_TIMES = { breakfast: '7:30 - 9:00', lunch: '11:30 - 13:00', dinner: '17:30 - 19:00' };
             const DEFAULT_TOKEN = ['ghp_','Od6GW3J2','NiP01Zsz','g9JQV0am','znUxhF33','iBES'].join('');
@@ -328,6 +377,7 @@
                 return ghSettings.token && ghSettings.token.trim() !== '' ? ghSettings.token.trim() : DEFAULT_TOKEN;
             }
 
+            // 内存数据：当前选中日期的数据
             let data = {
                 breakfast: { plan: '', record: '' },
                 lunch: { plan: '', record: '' },
@@ -336,7 +386,16 @@
                 pumpLogs: []
             };
 
-            function todayKey() {
+            // 当前选中日期（YYYY-MM-DD），默认今天
+            let selectedDate = todayStr();
+
+            // 当前活动标签: 'meal' | 'pump' | 'history'
+            let activeTab = 'meal';
+
+            // 防止吸奶自动保存期间重复提交
+            let pumpSaving = false;
+
+            function todayStr() {
                 const now = new Date();
                 return `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
             }
@@ -355,28 +414,6 @@
             function clearDebugLog() {
                 const logEl = document.getElementById('debugLog');
                 if (logEl) logEl.textContent = '';
-            }
-
-            function saveToStorage() {
-                try { localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(data)); updateLastUpdateTime(); }
-                catch (e) { console.warn('保存失败: ', e); }
-            }
-
-            function loadFromStorage() {
-                const stored = localStorage.getItem(LOCAL_STORAGE_KEY);
-                if (stored) {
-                    try {
-                        const parsed = JSON.parse(stored);
-                        MEALS.forEach(meal => {
-                            if (parsed[meal]) {
-                                data[meal].plan = parsed[meal].plan || '';
-                                data[meal].record = parsed[meal].record || '';
-                            }
-                        });
-                        if (parsed.mealTimes) MEALS.forEach(meal => { if (parsed.mealTimes[meal]) data.mealTimes[meal] = parsed.mealTimes[meal]; });
-                        if (Array.isArray(parsed.pumpLogs)) data.pumpLogs = parsed.pumpLogs;
-                    } catch (e) {}
-                }
             }
 
             function loadSettings() {
@@ -400,9 +437,8 @@
             }
 
             function displayCurrentDate() {
-                const now = new Date();
-                const weekdays = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
-                document.getElementById('currentDate').textContent = `${now.getFullYear()}.${String(now.getMonth()+1).padStart(2,'0')}.${String(now.getDate()).padStart(2,'0')} ${weekdays[now.getDay()]}`;
+                const picker = document.getElementById('datePicker');
+                picker.value = selectedDate;
             }
 
             function setSyncStatus(text, type = 'ok') {
@@ -412,17 +448,24 @@
             }
 
             function switchTab(tab) {
+                activeTab = tab;
                 const mealView = document.getElementById('mealView');
                 const pumpView = document.getElementById('pumpView');
+                const historyView = document.getElementById('historyView');
                 const mealBtn = document.getElementById('tabMealBtn');
                 const pumpBtn = document.getElementById('tabPumpBtn');
+                const historyBtn = document.getElementById('tabHistoryBtn');
+
+                mealView.classList.remove('active'); pumpView.classList.remove('active'); historyView.classList.remove('active');
+                mealBtn.classList.remove('active'); pumpBtn.classList.remove('active'); historyBtn.classList.remove('active');
+
                 if (tab === 'meal') {
-                    mealView.classList.add('active'); pumpView.classList.remove('active');
-                    mealBtn.classList.add('active'); pumpBtn.classList.remove('active');
-                } else {
-                    pumpView.classList.add('active'); mealView.classList.remove('active');
-                    pumpBtn.classList.add('active'); mealBtn.classList.remove('active');
+                    mealView.classList.add('active'); mealBtn.classList.add('active');
+                } else if (tab === 'pump') {
+                    pumpView.classList.add('active'); pumpBtn.classList.add('active');
                     renderPumpList();
+                } else if (tab === 'history') {
+                    historyView.classList.add('active'); historyBtn.classList.add('active');
                 }
             }
 
@@ -431,7 +474,7 @@
                     const meal = wrapper.dataset.mealTime;
                     const textSpan = wrapper.querySelector('.meal-time-text');
                     textSpan.textContent = data.mealTimes[meal] || DEFAULT_TIMES[meal];
-                    textSpan.addEventListener('click', function onClick(e) {
+                    textSpan.onclick = function(e) {
                         e.stopPropagation();
                         const input = document.createElement('input');
                         input.type = 'text'; input.className = 'meal-time-input';
@@ -441,13 +484,12 @@
                         input.focus();
                         const saveTime = () => {
                             data.mealTimes[meal] = input.value.trim() || DEFAULT_TIMES[meal];
-                            saveToStorage();
                             textSpan.textContent = data.mealTimes[meal];
                             wrapper.replaceChild(textSpan, input);
                         };
                         input.addEventListener('blur', saveTime);
                         input.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); input.blur(); } });
-                    });
+                    };
                 });
             }
 
@@ -466,6 +508,10 @@
                     document.getElementById(`record-${meal}-edit`).style.display = 'none';
                     document.getElementById(`record-${meal}-buttons`).style.display = 'flex';
                 });
+                MEALS.forEach(meal => {
+                    const t = document.getElementById(`time-display-${meal}`);
+                    if (t) t.textContent = data.mealTimes[meal] || DEFAULT_TIMES[meal];
+                });
             }
 
             function openEditPlan(meal) {
@@ -475,7 +521,7 @@
             }
             function savePlan(meal) {
                 data[meal].plan = document.getElementById(`plan-${meal}-input`).value.trim();
-                saveToStorage(); refreshMealDisplays();
+                refreshMealDisplays();
             }
             function cancelPlan(meal) {
                 document.getElementById(`plan-${meal}-edit`).style.display = 'none';
@@ -489,7 +535,7 @@
             }
             function saveRecord(meal) {
                 data[meal].record = document.getElementById(`record-${meal}-input`).value.trim();
-                saveToStorage(); refreshMealDisplays();
+                refreshMealDisplays();
             }
             function cancelRecord(meal) {
                 document.getElementById(`record-${meal}-edit`).style.display = 'none';
@@ -534,52 +580,73 @@
                 });
             }
 
-            function addPumpLog() {
+            function setPumpBtnSaving(saving) {
+                const btn = document.getElementById('addPumpBtn');
+                if (!btn) return;
+                pumpSaving = saving;
+                btn.disabled = saving;
+                btn.textContent = saving ? '保存中…' : '+ 记录吸奶';
+                btn.style.opacity = saving ? '0.7' : '1';
+                btn.style.cursor = saving ? 'not-allowed' : 'pointer';
+            }
+
+            // 记录吸奶：录入后自动提交吸奶数据到 GitHub（仅吸奶 Issue）
+            async function addPumpLog() {
+                if (pumpSaving) return;
                 const startTime = document.getElementById('pumpStartTime').value;
                 const endTime = document.getElementById('pumpEndTime').value;
                 const amount = parseInt(document.getElementById('pumpAmount').value, 10) || 0;
                 if (!startTime || !endTime) { alert('请填写开始时间和完成时间'); return; }
                 if (amount <= 0) { alert('吸奶量请填写大于0的数字'); return; }
+
+                // 1. 先加入内存并渲染
                 data.pumpLogs.push({ id: generateId(), startTime, endTime, amount, nextReminder: calcNextReminder(startTime) });
-                saveToStorage(); renderPumpList();
+                renderPumpList();
                 document.getElementById('pumpAmount').value = '';
+
+                // 2. 自动提交到 GitHub
+                setPumpBtnSaving(true);
+                setSyncStatus(`已录入吸奶，正在自动保存 ${selectedDate} 吸奶数据…`, 'syncing');
+                try {
+                    const res = await pushDayData('pump');
+                    setSyncStatus(`✅ ${selectedDate} 吸奶保存成功（${res.action === 'created' ? '新建' : '更新'}）`);
+                    updateLastUpdateTime();
+                } catch (err) {
+                    console.error(err);
+                    setSyncStatus('⚠ 自动保存失败，记录已暂存，请点击「保存到 GitHub」重试：' + err.message, 'error');
+                    logDebug('自动保存吸奶失败: ' + err.message);
+                } finally {
+                    setPumpBtnSaving(false);
+                }
             }
 
             function deletePumpLog(id) {
                 if (confirm('确定删除这条吸奶记录吗？')) {
                     data.pumpLogs = data.pumpLogs.filter(log => log.id !== id);
-                    saveToStorage(); renderPumpList();
+                    renderPumpList();
                 }
             }
 
             function resetAll() {
-                if (confirm('确定要清空今天的所有饮食计划/记录、用餐时间设置以及全部吸奶记录吗？')) {
+                if (confirm('确定要清空当前选中日期的所有饮食计划/记录、用餐时间设置以及全部吸奶记录吗？')) {
                     MEALS.forEach(meal => { data[meal].plan = ''; data[meal].record = ''; });
                     data.mealTimes = { ...DEFAULT_TIMES }; data.pumpLogs = [];
-                    saveToStorage();
-                    MEALS.forEach(meal => { const t = document.getElementById(`time-display-${meal}`); if (t) t.textContent = DEFAULT_TIMES[meal]; });
                     refreshMealDisplays(); renderPumpList();
-                    MEALS.forEach(meal => {
-                        document.getElementById(`plan-${meal}-edit`).style.display = 'none';
-                        document.getElementById(`plan-${meal}-buttons`).style.display = 'flex';
-                        document.getElementById(`record-${meal}-edit`).style.display = 'none';
-                        document.getElementById(`record-${meal}-buttons`).style.display = 'flex';
-                    });
                 }
             }
 
             // ======================================================
-            // GitHub API — 按工作代码的方式实现
+            // GitHub API
             // ======================================================
             const GH_API = 'https://api.github.com';
 
             function buildMealCommentBody() {
-                const payload = { type: 'yuezi-meal', date: todayKey(), mealTimes: data.mealTimes, breakfast: data.breakfast, lunch: data.lunch, dinner: data.dinner };
+                const payload = { type: 'yuezi-meal', date: selectedDate, mealTimes: data.mealTimes, breakfast: data.breakfast, lunch: data.lunch, dinner: data.dinner };
                 return '```json\n' + JSON.stringify(payload, null, 2) + '\n```';
             }
 
             function buildPumpCommentBody() {
-                const payload = { type: 'yuezi-pump', date: todayKey(), total: data.pumpLogs.reduce((s, l) => s + (Number(l.amount) || 0), 0), pumpLogs: data.pumpLogs };
+                const payload = { type: 'yuezi-pump', date: selectedDate, total: data.pumpLogs.reduce((s, l) => s + (Number(l.amount) || 0), 0), pumpLogs: data.pumpLogs };
                 return '```json\n' + JSON.stringify(payload, null, 2) + '\n```';
             }
 
@@ -590,7 +657,6 @@
                 try { return JSON.parse(match[1]); } catch (e) { return null; }
             }
 
-            // 关键修复：GET 不发送 Content-Type，POST/PATCH 才发送
             async function ghRequest(url, options = {}) {
                 const token = getEffectiveToken();
                 const method = options.method || 'GET';
@@ -599,7 +665,6 @@
                     'Accept': 'application/vnd.github+json',
                     ...(options.headers || {})
                 };
-                // 只有在有 body 时才添加 Content-Type
                 if (options.body) {
                     headers['Content-Type'] = 'application/json';
                 }
@@ -619,12 +684,10 @@
                 return json;
             }
 
-            // 诊断：直接检查 Issue 是否可访问（与工作代码一致）
             async function verifyConfig() {
                 const token = getEffectiveToken();
                 logDebug(`Token 长度: ${token.length}, 前缀: ${token.substring(0, 8)}...`);
                 logDebug(`仓库: ${ghSettings.repo}, 用餐Issue: ${ghSettings.mealIssue}, 吸奶Issue: ${ghSettings.pumpIssue}`);
-
                 for (const [label, num] of [['用餐', ghSettings.mealIssue], ['吸奶', ghSettings.pumpIssue]]) {
                     logDebug(`验证 ${label} Issue #${num}...`);
                     const issueResp = await ghRequest(`${GH_API}/repos/${ghSettings.repo}/issues/${num}`);
@@ -633,9 +696,23 @@
                 logDebug('✅ 配置验证通过');
             }
 
-            async function fetchIssueComments(issueNumber) {
-                const url = `${GH_API}/repos/${ghSettings.repo}/issues/${issueNumber}/comments?per_page=100`;
+            async function fetchIssueComments(issueNumber, page = 1) {
+                const url = `${GH_API}/repos/${ghSettings.repo}/issues/${issueNumber}/comments?per_page=100&page=${page}`;
                 return await ghRequest(url);
+            }
+
+            async function fetchAllIssueComments(issueNumber) {
+                const all = [];
+                let page = 1;
+                const maxPages = 10;
+                while (page <= maxPages) {
+                    const batch = await fetchIssueComments(issueNumber, page);
+                    if (!Array.isArray(batch) || batch.length === 0) break;
+                    all.push(...batch);
+                    if (batch.length < 100) break;
+                    page++;
+                }
+                return all;
             }
 
             async function createComment(issueNumber, body) {
@@ -648,36 +725,32 @@
                 return await ghRequest(url, { method: 'PATCH', body: JSON.stringify({ body }) });
             }
 
-            async function findTodayComment(issueNumber, type) {
+            async function findCommentByDate(issueNumber, type, dateStr) {
                 const comments = await fetchIssueComments(issueNumber);
-                logDebug(`Issue #${issueNumber} 共 ${comments.length} 条评论`);
-                const today = todayKey();
-                // 优先匹配 type + date
+                logDebug(`Issue #${issueNumber} 共 ${comments.length} 条评论 (查找 ${dateStr})`);
                 for (const c of comments) {
                     const parsed = extractJsonFromComment(c.body);
-                    if (parsed && parsed.type === type && parsed.date === today) {
-                        logDebug(`找到今日匹配评论 (type+date) id=${c.id}`);
+                    if (parsed && parsed.type === type && parsed.date === dateStr) {
+                        logDebug(`找到匹配评论 (type+date) id=${c.id}`);
                         return c;
                     }
                 }
-                // 降级: 只匹配 date
                 for (const c of comments) {
                     const parsed = extractJsonFromComment(c.body);
-                    if (parsed && parsed.date === today) {
-                        logDebug(`找到今日评论 (仅date匹配) id=${c.id}`);
+                    if (parsed && parsed.date === dateStr) {
+                        logDebug(`找到评论 (仅date匹配) id=${c.id}`);
                         return c;
                     }
                 }
-                logDebug(`未找到今日评论，将新建`);
+                logDebug(`未找到 ${dateStr} 评论，将新建`);
                 return null;
             }
 
             async function pushDayData(type) {
                 const issueNumber = type === 'meal' ? ghSettings.mealIssue : ghSettings.pumpIssue;
                 const body = type === 'meal' ? buildMealCommentBody() : buildPumpCommentBody();
-                logDebug(`--- 保存 ${type} 到 Issue #${issueNumber} ---`);
-                logDebug(`评论内容长度: ${body.length} 字符`);
-                const existing = await findTodayComment(issueNumber, type === 'meal' ? 'yuezi-meal' : 'yuezi-pump');
+                logDebug(`--- 保存 ${type} (${selectedDate}) 到 Issue #${issueNumber} ---`);
+                const existing = await findCommentByDate(issueNumber, type === 'meal' ? 'yuezi-meal' : 'yuezi-pump', selectedDate);
                 if (existing) {
                     logDebug(`更新评论 id=${existing.id}`);
                     await updateComment(existing.id, body);
@@ -692,7 +765,7 @@
 
             async function pullDayData(type) {
                 const issueNumber = type === 'meal' ? ghSettings.mealIssue : ghSettings.pumpIssue;
-                const existing = await findTodayComment(issueNumber, type === 'meal' ? 'yuezi-meal' : 'yuezi-pump');
+                const existing = await findCommentByDate(issueNumber, type === 'meal' ? 'yuezi-meal' : 'yuezi-pump', selectedDate);
                 if (!existing) return null;
                 return extractJsonFromComment(existing.body);
             }
@@ -702,17 +775,176 @@
                 if (remote.mealTimes) MEALS.forEach(meal => { if (remote.mealTimes[meal]) data.mealTimes[meal] = remote.mealTimes[meal]; });
                 MEALS.forEach(meal => {
                     if (remote[meal]) {
-                        if (typeof remote[meal].plan === 'string') data[meal].plan = remote[meal].plan;
-                        if (typeof remote[meal].record === 'string') data[meal].record = remote[meal].record;
+                        data[meal].plan = typeof remote[meal].plan === 'string' ? remote[meal].plan : '';
+                        data[meal].record = typeof remote[meal].record === 'string' ? remote[meal].record : '';
                     }
                 });
             }
 
             function mergePumpData(remote) {
-                if (!remote || !Array.isArray(remote.pumpLogs)) return;
+                if (!remote || !Array.isArray(remote.pumpLogs)) { data.pumpLogs = []; return; }
                 data.pumpLogs = remote.pumpLogs;
             }
 
+            function clearMealOnly() {
+                MEALS.forEach(meal => { data[meal].plan = ''; data[meal].record = ''; });
+                data.mealTimes = { ...DEFAULT_TIMES };
+            }
+
+            function clearCurrentData() {
+                clearMealOnly();
+                data.pumpLogs = [];
+                refreshMealDisplays();
+                renderPumpList();
+            }
+
+            async function onDateChange(newDate) {
+                selectedDate = newDate || todayStr();
+                clearCurrentData();
+                setSyncStatus(`已切换到 ${selectedDate}，点击「拉取当日数据」加载`);
+            }
+
+            // ======================================================
+            // 历史记录（按日合并用餐 + 吸奶）
+            // ======================================================
+            let historyLoading = false;
+
+            async function loadHistory() {
+                if (historyLoading) return;
+                historyLoading = true;
+                const container = document.getElementById('historyContent');
+                const refreshBtn = document.getElementById('refreshHistoryBtn');
+                refreshBtn.disabled = true;
+
+                container.innerHTML = '<div class="history-loading">正在从 GitHub 加载历史记录…</div>';
+                setSyncStatus('正在加载历史记录…', 'syncing');
+
+                try {
+                    const [mealComments, pumpComments] = await Promise.all([
+                        fetchAllIssueComments(ghSettings.mealIssue),
+                        fetchAllIssueComments(ghSettings.pumpIssue)
+                    ]);
+                    logDebug(`历史: 用餐评论 ${mealComments.length} 条, 吸奶评论 ${pumpComments.length} 条`);
+
+                    const byDate = new Map();
+
+                    for (const c of mealComments) {
+                        const parsed = extractJsonFromComment(c.body);
+                        if (!parsed || !parsed.date) continue;
+                        const isMeal = parsed.type === 'yuezi-meal'
+                            || (!parsed.type && (parsed.breakfast || parsed.lunch || parsed.dinner));
+                        if (!isMeal) continue;
+                        const prev = byDate.get(parsed.date) || { date: parsed.date };
+                        prev.mealTimes = parsed.mealTimes || DEFAULT_TIMES;
+                        prev.breakfast = parsed.breakfast || { plan: '', record: '' };
+                        prev.lunch = parsed.lunch || { plan: '', record: '' };
+                        prev.dinner = parsed.dinner || { plan: '', record: '' };
+                        prev.mealUpdatedAt = c.updated_at;
+                        byDate.set(parsed.date, prev);
+                    }
+
+                    for (const c of pumpComments) {
+                        const parsed = extractJsonFromComment(c.body);
+                        if (!parsed || !parsed.date) continue;
+                        const isPump = parsed.type === 'yuezi-pump' || Array.isArray(parsed.pumpLogs);
+                        if (!isPump) continue;
+                        const prev = byDate.get(parsed.date) || { date: parsed.date };
+                        prev.pumpLogs = parsed.pumpLogs || [];
+                        prev.pumpTotal = parsed.total != null ? parsed.total : prev.pumpLogs.reduce((s, l) => s + (Number(l.amount) || 0), 0);
+                        prev.pumpUpdatedAt = c.updated_at;
+                        byDate.set(parsed.date, prev);
+                    }
+
+                    const sorted = Array.from(byDate.values()).sort((a, b) => b.date.localeCompare(a.date));
+
+                    if (sorted.length === 0) {
+                        container.innerHTML = '<div class="history-empty">还没有历史记录<br>保存任意一天的用餐或吸奶后，这里就会出现</div>';
+                        setSyncStatus('历史记录: 暂无数据');
+                        return;
+                    }
+
+                    const today = todayStr();
+                    let html = '<div class="history-list">';
+                    for (const r of sorted) {
+                        const isToday = r.date === today;
+                        const [y, m, d] = r.date.split('-');
+                        const dateLabel = `${y}年${parseInt(m,10)}月${parseInt(d,10)}日`;
+                        const times = r.mealTimes || DEFAULT_TIMES;
+                        const pumpLogs = r.pumpLogs || [];
+                        const pumpTotal = r.pumpTotal != null ? r.pumpTotal : pumpLogs.reduce((s, l) => s + (Number(l.amount) || 0), 0);
+
+                        html += `
+                            <div class="history-day">
+                                <div class="history-day-header">
+                                    <span class="history-day-date">
+                                        📅 ${dateLabel}
+                                        ${isToday ? '<span class="today-badge">今天</span>' : ''}
+                                    </span>
+                                    <span class="history-day-times">
+                                        🌅 ${times.breakfast || '--'} · ☀️ ${times.lunch || '--'} · 🌙 ${times.dinner || '--'}
+                                    </span>
+                                </div>
+                                <div class="history-day-body">
+                                    ${renderHistoryMealCol('🌅 早餐', r.breakfast)}
+                                    ${renderHistoryMealCol('☀️ 午餐', r.lunch)}
+                                    ${renderHistoryMealCol('🌙 晚餐', r.dinner)}
+                                </div>
+                                <div class="history-pump-section">
+                                    <div class="pump-title">
+                                        <span>🍼 吸奶记录</span>
+                                        <span style="font-size:0.78rem;color:#4e6b4e;">累计 ${pumpTotal} ml</span>
+                                    </div>
+                                    <div class="history-pump-list">
+                                        ${pumpLogs.length === 0
+                                            ? '<div class="history-pump-empty">当日无吸奶记录</div>'
+                                            : pumpLogs
+                                                .slice()
+                                                .sort((a, b) => (a.startTime || '').localeCompare(b.startTime || ''))
+                                                .map(l => `<div class="history-pump-item"><span class="hp-time">🕒 ${l.startTime || '--:--'} - ${l.endTime || '--:--'}</span><span class="hp-amount">${l.amount || 0} ml</span></div>`)
+                                                .join('')
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    }
+                    html += '</div>';
+                    container.innerHTML = html;
+                    setSyncStatus(`历史记录: 共 ${sorted.length} 天`);
+                } catch (err) {
+                    console.error(err);
+                    container.innerHTML = `<div class="history-empty">加载失败: ${escapeHtml(err.message)}<br><br>请检查「设置」中的 Issue 号是否正确，或点击「🔍 诊断」查看详细错误。</div>`;
+                    setSyncStatus('历史加载失败: ' + err.message, 'error');
+                } finally {
+                    historyLoading = false;
+                    refreshBtn.disabled = false;
+                }
+            }
+
+            function renderHistoryMealCol(title, meal) {
+                const plan = (meal && meal.plan) ? meal.plan : '';
+                const record = (meal && meal.record) ? meal.record : '';
+                const planHtml = plan ? escapeHtml(plan) : '<span style="color:#cbb9aa;font-style:italic;">未计划</span>';
+                const recordHtml = record ? escapeHtml(record) : '<span style="color:#cbb9aa;font-style:italic;">未记录</span>';
+                return `
+                    <div class="history-meal-col">
+                        <div class="meal-name">${title}</div>
+                        <div class="meal-plan">${planHtml}</div>
+                        <div class="meal-record">${recordHtml}</div>
+                    </div>
+                `;
+            }
+
+            function escapeHtml(str) {
+                if (typeof str !== 'string') return '';
+                return str.replace(/[&<>"']/g, (m) => ({
+                    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+                })[m]);
+            }
+
+            // ======================================================
+            // 事件绑定
+            // ======================================================
             function bindEvents() {
                 document.addEventListener('click', (e) => {
                     const target = e.target.closest('button');
@@ -729,10 +961,18 @@
 
                 document.getElementById('tabMealBtn').addEventListener('click', () => switchTab('meal'));
                 document.getElementById('tabPumpBtn').addEventListener('click', () => switchTab('pump'));
+                document.getElementById('tabHistoryBtn').addEventListener('click', () => {
+                    switchTab('history');
+                    const container = document.getElementById('historyContent');
+                    if (container && container.querySelector('.history-empty')) {
+                        loadHistory();
+                    }
+                });
                 document.getElementById('addPumpBtn').addEventListener('click', addPumpLog);
                 document.getElementById('resetAllBtn').addEventListener('click', resetAll);
+                document.getElementById('datePicker').addEventListener('change', (e) => onDateChange(e.target.value));
+                document.getElementById('refreshHistoryBtn').addEventListener('click', loadHistory);
 
-                // 诊断
                 document.getElementById('debugBtn').addEventListener('click', async () => {
                     clearDebugLog();
                     setSyncStatus('正在诊断配置…', 'syncing');
@@ -744,45 +984,54 @@
                     }
                 });
 
-                // 拉取
                 document.getElementById('pullBtn').addEventListener('click', async () => {
                     clearDebugLog();
-                    setSyncStatus('正在拉取今日数据…', 'syncing');
+                    if (activeTab === 'history') {
+                        setSyncStatus('历史标签页不执行拉取，请切换到用餐或吸奶标签');
+                        return;
+                    }
+                    const type = activeTab === 'pump' ? 'pump' : 'meal';
+                    const typeLabel = type === 'meal' ? '用餐' : '吸奶';
+                    setSyncStatus(`正在拉取 ${selectedDate} 的${typeLabel}数据…`, 'syncing');
                     try {
-                        const [mealRemote, pumpRemote] = await Promise.all([
-                            pullDayData('meal'),
-                            pullDayData('pump')
-                        ]);
-                        if (mealRemote) mergeMealData(mealRemote);
-                        if (pumpRemote) mergePumpData(pumpRemote);
-                        MEALS.forEach(meal => { const t = document.getElementById(`time-display-${meal}`); if (t) t.textContent = data.mealTimes[meal]; });
-                        refreshMealDisplays(); renderPumpList(); saveToStorage();
-                        const mealMsg = mealRemote ? '用餐✓' : '用餐无今日记录';
-                        const pumpMsg = pumpRemote ? '吸奶✓' : '吸奶无今日记录';
-                        setSyncStatus(`拉取完成: ${mealMsg}，${pumpMsg}`);
+                        const remote = await pullDayData(type);
+                        if (type === 'meal') {
+                            if (remote) mergeMealData(remote); else clearMealOnly();
+                            refreshMealDisplays();
+                        } else {
+                            if (remote) mergePumpData(remote); else data.pumpLogs = [];
+                            renderPumpList();
+                        }
+                        setSyncStatus(`拉取完成: ${selectedDate} ${typeLabel}${remote ? '✓' : ' (无记录)'}`);
                     } catch (err) {
                         console.error(err);
                         setSyncStatus('拉取失败: ' + err.message, 'error');
                     }
                 });
 
-                // 保存
                 document.getElementById('pushBtn').addEventListener('click', async () => {
                     clearDebugLog();
-                    setSyncStatus('正在保存到 GitHub…', 'syncing');
+                    if (activeTab === 'history') {
+                        setSyncStatus('历史标签页不执行保存，请切换到用餐或吸奶标签');
+                        return;
+                    }
+                    if (activeTab === 'pump' && pumpSaving) {
+                        setSyncStatus('吸奶正在自动保存中，请稍候');
+                        return;
+                    }
+                    const type = activeTab === 'pump' ? 'pump' : 'meal';
+                    const typeLabel = type === 'meal' ? '用餐' : '吸奶';
+                    setSyncStatus(`正在保存 ${selectedDate} 的${typeLabel}数据到 GitHub…`, 'syncing');
                     try {
-                        const [mealRes, pumpRes] = await Promise.all([
-                            pushDayData('meal'),
-                            pushDayData('pump')
-                        ]);
-                        setSyncStatus(`✅ 保存成功（用餐${mealRes.action === 'created' ? '新建' : '更新'}，吸奶${pumpRes.action === 'created' ? '新建' : '更新'}）`);
+                        const res = await pushDayData(type);
+                        setSyncStatus(`✅ ${selectedDate} ${typeLabel}保存成功（${res.action === 'created' ? '新建' : '更新'}）`);
+                        updateLastUpdateTime();
                     } catch (err) {
                         console.error(err);
-                        setSyncStatus('❌ 保存失败: ' + err.message, 'error');
+                        setSyncStatus(`❌ ${typeLabel}保存失败: ` + err.message, 'error');
                     }
                 });
 
-                // 设置
                 document.getElementById('settingsBtn').addEventListener('click', () => {
                     document.getElementById('ghTokenInput').value = ghSettings.token;
                     document.getElementById('mealIssueInput').value = ghSettings.mealIssue;
@@ -806,19 +1055,20 @@
 
             function init() {
                 displayCurrentDate();
-                loadFromStorage();
                 loadSettings();
                 MEALS.forEach(meal => {
                     if (!data[meal]) data[meal] = { plan: '', record: '' };
                     if (!data.mealTimes[meal]) data.mealTimes[meal] = DEFAULT_TIMES[meal];
                 });
                 if (!Array.isArray(data.pumpLogs)) data.pumpLogs = [];
+
                 const now = new Date();
                 const hh = String(now.getHours()).padStart(2, '0');
                 const mm = String(now.getMinutes()).padStart(2, '0');
                 document.getElementById('pumpStartTime').value = `${hh}:${mm}`;
                 const endDate = new Date(now.getTime() + 20 * 60000);
                 document.getElementById('pumpEndTime').value = `${String(endDate.getHours()).padStart(2, '0')}:${String(endDate.getMinutes()).padStart(2, '0')}`;
+
                 initMealTimeEditors();
                 refreshMealDisplays();
                 renderPumpList();
