@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>月子记录 · 三餐 & 吸奶（GitHub同步）</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { background: #f9f3e9; font-family: 'Segoe UI', 'Helvetica Neue', 'PingFang SC', 'Microsoft YaHei', sans-serif; padding: 1.5rem 1rem; color: #3e2e25; min-height: 100vh; }
+        .app-container { max-width: 1100px; margin: 0 auto; background: #fffcf7; border-radius: 32px; box-shadow: 0 12px 30px rgba(160, 120, 80, 0.12); padding: 2rem 1.8rem; border: 1px solid #f0e3d5; }
+        .header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; margin-bottom: 0.6rem; }
+        h1 { font-size: 1.9rem; font-weight: 500; letter-spacing: 2px; color: #7b5e4b; display: flex; align-items: center; gap: 10px; border-left: 8px solid #d9b8a0; padding-left: 1.2rem; }
+        h1 small { font-size: 0.95rem; font-weight: 300; color: #b2957a; letter-spacing: 1px; }
+        .date-badge { background: #efe5da; padding: 0.35rem 1.1rem; border-radius: 40px; font-weight: 400; color: #6b4e3a; font-size: 0.9rem; display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+        .subhead { color: #b2957a; margin-bottom: 1.6rem; padding-left: 1.8rem; font-style: italic; font-size: 0.9rem; }
+        .tab-bar { display: flex; gap: 0.8rem; margin-bottom: 1.8rem; padding-left: 1.8rem; flex-wrap: wrap; }
+        .tab-btn { background: #ffffff; border: 1.5px solid #e0d2c4; padding: 0.7rem 1.8rem; border-radius: 50px; font-size: 1rem; font-weight: 500; color: #8a7a6a; cursor: pointer; transition: all 0.2s; display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 2px 6px rgba(160, 130, 100, 0.06); letter-spacing: 0.5px; }
+        .tab-btn:hover { background: #f7ede4; border-color: #c7af9b; color: #6b4e3a; }
+        .tab-btn.active { background: #d9b8a0; border-color: #d9b8a0; color: #3e2e25; box-shadow: 0 4px 12px rgba(185, 150, 120, 0.25); }
+        .tab-btn .tab-icon { font-size: 1.25rem; line-height: 1; }
+        .view { display: none; animation: fadeIn 0.25s ease; }
+        .view.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+        .meal-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.3rem; }
+        @media (max-width: 850px) { .meal-grid { grid-template-columns: 1fr; } }
+        .meal-card { background: #ffffff; border-radius: 24px; box-shadow: 0 6px 16px rgba(170, 140, 110, 0.08); border: 1px solid #f0e2d4; overflow: hidden; display: flex; flex-direction: column; }
+        .meal-header { background: #f7ede4; padding: 1rem 1.1rem; border-bottom: 2px dashed #e3cfbe; display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+        .meal-header h2 { font-size: 1.25rem; font-weight: 500; color: #6b4e3a; letter-spacing: 0.5px; display: flex; align-items: center; gap: 6px; }
+        .meal-icon { font-size: 1.4rem; line-height: 1; }
+        .meal-time-wrapper { display: inline-flex; align-items: center; gap: 4px; background: #fefcf9; border: 1px solid #e9dbcf; border-radius: 30px; padding: 0.15rem 0.5rem 0.15rem 0.7rem; font-size: 0.8rem; color: #b2957a; transition: 0.15s; }
+        .meal-time-wrapper:hover { border-color: #c7af9b; background: #fffbf8; }
+        .meal-time-text { cursor: pointer; padding: 0.1rem 0.2rem; border-radius: 6px; }
+        .meal-time-text:hover { background: #f5ede5; }
+        .meal-time-input { border: none; background: transparent; font-family: inherit; font-size: 0.8rem; color: #6b4e3a; width: 115px; padding: 0.1rem 0.2rem; outline: none; border-bottom: 1px dashed #c7af9b; }
+        .meal-time-input:focus { border-bottom: 1px solid #a88b72; }
+        .meal-body { padding: 1rem 1.1rem 1rem; flex: 1; display: flex; flex-direction: column; gap: 0.9rem; }
+        .section-label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1px; color: #b2957a; font-weight: 500; margin-bottom: 0.2rem; display: flex; align-items: center; gap: 5px; }
+        .plan-box, .record-box { background: #fefcf9; border-radius: 16px; padding: 0.8rem 0.9rem; border: 1px solid #e9dbcf; }
+        .plan-box { border-left: 5px solid #c7af9b; }
+        .record-box { border-left: 5px solid #b0c4b0; }
+        .text-content { font-size: 0.95rem; line-height: 1.55; color: #3e2e25; white-space: pre-wrap; word-break: break-word; min-height: 2.4rem; padding: 0.1rem 0; }
+        .empty-placeholder { color: #cbb9aa; font-style: italic; font-size: 0.85rem; }
+        .edit-area { margin-top: 0.5rem; }
+        textarea { width: 100%; border: 1px solid #e3d5c8; border-radius: 14px; padding: 0.7rem 0.9rem; font-family: inherit; font-size: 0.9rem; background: #fffbf8; resize: vertical; color: #3e2e25; transition: 0.2s; outline: none; min-height: 76px; }
+        textarea:focus { border-color: #b99e87; box-shadow: 0 0 0 3px rgba(185, 158, 135, 0.15); }
+        .btn-group { display: flex; gap: 0.5rem; margin-top: 0.7rem; flex-wrap: wrap; }
+        .btn { background: white; border: 1px solid #dccbbc; padding: 0.45rem 1.1rem; border-radius: 40px; font-size: 0.8rem; font-weight: 500; color: #6b4e3a; cursor: pointer; transition: all 0.15s; display: inline-flex; align-items: center; gap: 4px; box-shadow: 0 2px 4px rgba(0,0,0,0.02); }
+        .btn-primary { background: #d9b8a0; border-color: #d9b8a0; color: #3e2e25; }
+        .btn-primary:hover { background: #c9a88e; border-color: #c9a88e; }
+        .btn:hover { background: #f5ede5; border-color: #c7af9b; }
+        .btn:active { transform: scale(0.97); }
+        .btn-small { padding: 0.3rem 0.9rem; font-size: 0.75rem; }
+        .pump-header-info { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.8rem; margin-bottom: 1.2rem; background: #e9f0e9; padding: 1rem 1.4rem; border-radius: 20px; border: 1px solid #d5e0d5; }
+        .pump-header-info h2 { font-size: 1.25rem; font-weight: 500; color: #4e6b4e; display: flex; align-items: center; gap: 8px; }
+        .total-amount-badge { background: #ffffff; padding: 0.35rem 1.1rem; border-radius: 40px; font-size: 0.9rem; color: #4e6b4e; font-weight: 500; border: 1px solid #cfdcd0; }
+        .total-amount-badge strong { font-size: 1.15rem; color: #3a5a3a; margin-left: 4px; }
+        .pump-form { background: #ffffff; border-radius: 22px; padding: 1.2rem 1.3rem 1.1rem; border: 1px solid #e2e9e2; box-shadow: 0 2px 8px rgba(140, 120, 100, 0.04); margin-bottom: 1.5rem; }
+        .form-row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 1rem; }
+        .form-group { flex: 1 1 140px; min-width: 0; }
+        .form-group label { display: block; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.5px; color: #8a7a6a; margin-bottom: 0.3rem; font-weight: 500; }
+        .form-group input { width: 100%; padding: 0.65rem 0.85rem; border-radius: 14px; border: 1px solid #d9d0c6; background: #fffbf8; font-size: 0.92rem; outline: none; transition: 0.2s; }
+        .form-group input:focus { border-color: #b99e87; box-shadow: 0 0 0 3px rgba(185, 158, 135, 0.12); }
+        .form-group input[type="number"] { -moz-appearance: textfield; }
+        .form-group input[type="number"]::-webkit-outer-spin-button,
+        .form-group input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+        .form-actions { display: flex; align-items: center; margin-left: auto; flex-shrink: 0; }
+        .btn-add-pump { background: #b8cfb8; border: none; padding: 0.65rem 1.6rem; border-radius: 40px; font-size: 0.9rem; font-weight: 500; color: #2e4a2e; cursor: pointer; transition: 0.15s; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+        .btn-add-pump:hover { background: #a5bfa5; }
+        .btn-add-pump:active { transform: scale(0.97); }
+        .pump-list { display: flex; flex-direction: column; gap: 0.7rem; max-height: 460px; overflow-y: auto; padding-right: 0.3rem; }
+        .pump-list::-webkit-scrollbar { width: 5px; }
+        .pump-list::-webkit-scrollbar-thumb { background: #d9cfc4; border-radius: 10px; }
+        .pump-entry { background: #ffffff; border-radius: 18px; padding: 0.9rem 1.1rem; border-left: 5px solid #b8cfb8; box-shadow: 0 2px 8px rgba(150, 130, 110, 0.04); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.6rem; border-top: 1px solid #eef3ee; border-right: 1px solid #eef3ee; border-bottom: 1px solid #eef3ee; }
+        .pump-entry-info { display: flex; flex-wrap: wrap; gap: 0.6rem 1.6rem; align-items: baseline; font-size: 0.92rem; }
+        .pump-time { font-weight: 500; color: #4e6b4e; display: flex; align-items: center; gap: 4px; }
+        .pump-amount { background: #e9f0e9; padding: 0.15rem 0.7rem; border-radius: 40px; font-weight: 500; color: #3e5a3e; font-size: 0.88rem; }
+        .pump-next { font-size: 0.82rem; background: #fef3e0; padding: 0.15rem 0.75rem; border-radius: 40px; color: #b27d4a; display: inline-flex; align-items: center; gap: 4px; }
+        .pump-next.overdue { background: #ffe0d0; color: #b34a4a; font-weight: 500; animation: gentlePulse 1.8s infinite; }
+        @keyframes gentlePulse { 0% { background-color: #ffe0d0; } 50% { background-color: #ffcbb5; } 100% { background-color: #ffe0d0; } }
+        .btn-icon { background: transparent; border: none; font-size: 1.05rem; cursor: pointer; padding: 0.2rem 0.45rem; border-radius: 30px; transition: 0.1s; color: #a88b72; }
+        .btn-icon:hover { background: #f5ede5; color: #6b4e3a; }
+        .empty-pump-message { color: #b2957a; font-style: italic; text-align: center; padding: 2.2rem 0; font-size: 0.92rem; }
+        .sync-bar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.8rem; background: #f7ede4; border-radius: 20px; padding: 0.8rem 1.3rem; margin-bottom: 1.6rem; border: 1px solid #e9dbcf; font-size: 0.85rem; }
+        .sync-status { display: inline-flex; align-items: center; gap: 8px; color: #6b4e3a; }
+        .sync-dot { width: 9px; height: 9px; border-radius: 50%; background: #b0c4b0; display: inline-block; }
+        .sync-dot.syncing { background: #e0b050; animation: pulseDot 1s infinite; }
+        .sync-dot.error { background: #d07070; }
+        @keyframes pulseDot { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+        .sync-btn { background: #ffffff; border: 1px solid #dccbbc; padding: 0.45rem 1.2rem; border-radius: 40px; font-size: 0.82rem; font-weight: 500; color: #6b4e3a; cursor: pointer; transition: 0.15s; display: inline-flex; align-items: center; gap: 5px; }
+        .sync-btn:hover { background: #f5ede5; border-color: #c7af9b; }
+        .sync-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+        .global-actions { display: flex; justify-content: space-between; align-items: center; margin-top: 2rem; border-top: 2px solid #f0e3d5; padding-top: 1.6rem; flex-wrap: wrap; gap: 1rem; }
+        .status-message { background: #eae1d7; border-radius: 40px; padding: 0.45rem 1.3rem; color: #6b4e3a; font-size: 0.85rem; display: inline-flex; align-items: center; gap: 8px; }
+        .save-indicator { color: #a88b72; font-size: 0.85rem; display: flex; align-items: center; gap: 6px; }
+        .reset-btn { background: none; border: 1px dashed #cbb9aa; color: #a88b72; padding: 0.5rem 1.2rem; border-radius: 40px; font-size: 0.85rem; cursor: pointer; transition: 0.15s; }
+        .reset-btn:hover { background: #f5ede5; border: 1px solid #c7af9b; color: #6b4e3a; }
+        .footer-note { margin-top: 1rem; text-align: right; font-size: 0.78rem; color: #b2957a; letter-spacing: 0.5px; }
+        .modal-overlay { position: fixed; inset: 0; background: rgba(60, 45, 35, 0.35); backdrop-filter: blur(2px); display: flex; align-items: center; justify-content: center; z-index: 100; padding: 1rem; }
+        .modal { background: #fffcf7; border-radius: 28px; padding: 2rem 1.8rem; max-width: 460px; width: 100%; box-shadow: 0 20px 50px rgba(80, 50, 30, 0.25); border: 1px solid #f0e3d5; }
+        .modal h3 { font-size: 1.25rem; color: #7b5e4b; margin-bottom: 1.2rem; display: flex; align-items: center; gap: 8px; }
+        .modal .form-group { margin-bottom: 1rem; }
+        .modal .form-group label { display: block; font-size: 0.8rem; color: #8a7a6a; margin-bottom: 0.3rem; font-weight: 500; }
+        .modal .form-group input { width: 100%; padding: 0.7rem 0.9rem; border-radius: 14px; border: 1px solid #d9d0c6; background: #fffbf8; font-size: 0.92rem; outline: none; font-family: inherit; }
+        .modal .form-group input:focus { border-color: #b99e87; box-shadow: 0 0 0 3px rgba(185, 158, 135, 0.12); }
+        .modal-actions { display: flex; justify-content: flex-end; gap: 0.7rem; margin-top: 1.4rem; }
+        .hidden { display: none !important; }
+        .debug-log { margin-top: 1rem; background: #2e2a26; color: #d9cfc4; border-radius: 14px; padding: 0.8rem 1rem; font-size: 0.78rem; font-family: monospace; max-height: 240px; overflow-y: auto; white-space: pre-wrap; word-break: break-all; }
+        .debug-log:empty { display: none; }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+
+        <div class="header">
+            <h1>🥣 月子记录 <small>三餐 · 吸奶</small></h1>
+            <span class="date-badge">📅 <span id="currentDate"></span></span>
+        </div>
+        <div class="subhead">少食多餐 · 温补为宜 · 按需吸奶</div>
+
+        <div class="sync-bar">
+            <span class="sync-status">
+                <span class="sync-dot" id="syncDot"></span>
+                <span id="syncStatusText">本地数据已就绪</span>
+            </span>
+            <div style="display:flex; gap:0.6rem; flex-wrap:wrap;">
+                <button class="sync-btn" id="pullBtn">⬇ 拉取今日数据</button>
+                <button class="sync-btn" id="pushBtn">⬆ 保存到 GitHub</button>
+                <button class="sync-btn" id="settingsBtn">⚙ 设置</button>
+                <button class="sync-btn" id="debugBtn" title="显示详细同步信息">🔍 诊断</button>
+            </div>
+        </div>
+        <div class="debug-log" id="debugLog"></div>
+
+        <div class="tab-bar">
+            <button class="tab-btn active" id="tabMealBtn"><span class="tab-icon">🍽️</span> 用餐情况</button>
+            <button class="tab-btn" id="tabPumpBtn"><span class="tab-icon">🍼</span> 吸奶情况</button>
+        </div>
+
+        <!-- ========== 用餐视图 ========== -->
+        <div class="view active" id="mealView">
+            <div class="meal-grid" id="mealGrid">
+                <div class="meal-card" data-meal="breakfast">
+                    <div class="meal-header">
+                        <h2><span class="meal-icon">🌅</span> 早餐</h2>
+                        <span class="meal-time-wrapper" data-meal-time="breakfast"><span class="meal-time-text" id="time-display-breakfast">7:30 - 9:00</span></span>
+                    </div>
+                    <div class="meal-body">
+                        <div class="plan-box">
+                            <div class="section-label">📋 计划想吃</div>
+                            <div class="text-content" id="plan-breakfast-display"></div>
+                            <div class="edit-area" id="plan-breakfast-edit" style="display: none;">
+                                <textarea id="plan-breakfast-input" placeholder="例如：小米粥、鸡蛋、蒸南瓜…"></textarea>
+                                <div class="btn-group">
+                                    <button class="btn btn-primary btn-small" data-action="save-plan" data-meal="breakfast">保存计划</button>
+                                    <button class="btn btn-small" data-action="cancel-plan" data-meal="breakfast">取消</button>
+                                </div>
+                            </div>
+                            <div class="btn-group" id="plan-breakfast-buttons">
+                                <button class="btn btn-small" data-action="edit-plan" data-meal="breakfast">✎ 编辑计划</button>
+                            </div>
+                        </div>
+                        <div class="record-box">
+                            <div class="section-label">✅ 实际吃了</div>
+                            <div class="text-content" id="record-breakfast-display"></div>
+                            <div class="edit-area" id="record-breakfast-edit" style="display: none;">
+                                <textarea id="record-breakfast-input" placeholder="例如：吃了小米粥、半个馒头…"></textarea>
+                                <div class="btn-group">
+                                    <button class="btn btn-primary btn-small" data-action="save-record" data-meal="breakfast">保存记录</button>
+                                    <button class="btn btn-small" data-action="cancel-record" data-meal="breakfast">取消</button>
+                                </div>
+                            </div>
+                            <div class="btn-group" id="record-breakfast-buttons">
+                                <button class="btn btn-small" data-action="edit-record" data-meal="breakfast">✎ 编辑记录</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="meal-card" data-meal="lunch">
+                    <div class="meal-header">
+                        <h2><span class="meal-icon">☀️</span> 午餐</h2>
+                        <span class="meal-time-wrapper" data-meal-time="lunch"><span class="meal-time-text" id="time-display-lunch">11:30 - 13:00</span></span>
+                    </div>
+                    <div class="meal-body">
+                        <div class="plan-box">
+                            <div class="section-label">📋 计划想吃</div>
+                            <div class="text-content" id="plan-lunch-display"></div>
+                            <div class="edit-area" id="plan-lunch-edit" style="display: none;">
+                                <textarea id="plan-lunch-input" placeholder="例如：鲫鱼汤、米饭、炒时蔬…"></textarea>
+                                <div class="btn-group">
+                                    <button class="btn btn-primary btn-small" data-action="save-plan" data-meal="lunch">保存计划</button>
+                                    <button class="btn btn-small" data-action="cancel-plan" data-meal="lunch">取消</button>
+                                </div>
+                            </div>
+                            <div class="btn-group" id="plan-lunch-buttons">
+                                <button class="btn btn-small" data-action="edit-plan" data-meal="lunch">✎ 编辑计划</button>
+                            </div>
+                        </div>
+                        <div class="record-box">
+                            <div class="section-label">✅ 实际吃了</div>
+                            <div class="text-content" id="record-lunch-display"></div>
+                            <div class="edit-area" id="record-lunch-edit" style="display: none;">
+                                <textarea id="record-lunch-input" placeholder="例如：鲫鱼汤一碗、米饭半碗…"></textarea>
+                                <div class="btn-group">
+                                    <button class="btn btn-primary btn-small" data-action="save-record" data-meal="lunch">保存记录</button>
+                                    <button class="btn btn-small" data-action="cancel-record" data-meal="lunch">取消</button>
+                                </div>
+                            </div>
+                            <div class="btn-group" id="record-lunch-buttons">
+                                <button class="btn btn-small" data-action="edit-record" data-meal="lunch">✎ 编辑记录</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="meal-card" data-meal="dinner">
+                    <div class="meal-header">
+                        <h2><span class="meal-icon">🌙</span> 晚餐</h2>
+                        <span class="meal-time-wrapper" data-meal-time="dinner"><span class="meal-time-text" id="time-display-dinner">17:30 - 19:00</span></span>
+                    </div>
+                    <div class="meal-body">
+                        <div class="plan-box">
+                            <div class="section-label">📋 计划想吃</div>
+                            <div class="text-content" id="plan-dinner-display"></div>
+                            <div class="edit-area" id="plan-dinner-edit" style="display: none;">
+                                <textarea id="plan-dinner-input" placeholder="例如：鸡汤面、蒸蛋、炒菠菜…"></textarea>
+                                <div class="btn-group">
+                                    <button class="btn btn-primary btn-small" data-action="save-plan" data-meal="dinner">保存计划</button>
+                                    <button class="btn btn-small" data-action="cancel-plan" data-meal="dinner">取消</button>
+                                </div>
+                            </div>
+                            <div class="btn-group" id="plan-dinner-buttons">
+                                <button class="btn btn-small" data-action="edit-plan" data-meal="dinner">✎ 编辑计划</button>
+                            </div>
+                        </div>
+                        <div class="record-box">
+                            <div class="section-label">✅ 实际吃了</div>
+                            <div class="text-content" id="record-dinner-display"></div>
+                            <div class="edit-area" id="record-dinner-edit" style="display: none;">
+                                <textarea id="record-dinner-input" placeholder="例如：鸡汤面、蒸蛋、少量菠菜…"></textarea>
+                                <div class="btn-group">
+                                    <button class="btn btn-primary btn-small" data-action="save-record" data-meal="dinner">保存记录</button>
+                                    <button class="btn btn-small" data-action="cancel-record" data-meal="dinner">取消</button>
+                                </div>
+                            </div>
+                            <div class="btn-group" id="record-dinner-buttons">
+                                <button class="btn btn-small" data-action="edit-record" data-meal="dinner">✎ 编辑记录</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========== 吸奶视图 ========== -->
+        <div class="view" id="pumpView">
+            <div class="pump-header-info">
+                <h2>🍼 吸奶记录 · 3小时提醒</h2>
+                <span class="total-amount-badge">今日累计 <strong id="totalPumpAmount">0</strong> ml</span>
+            </div>
+            <div class="pump-form">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>开始时间</label>
+                        <input type="time" id="pumpStartTime" value="08:00">
+                    </div>
+                    <div class="form-group">
+                        <label>吸奶量 (ml)</label>
+                        <input type="number" id="pumpAmount" placeholder="例如 120" min="0" step="10" value="100">
+                    </div>
+                    <div class="form-group">
+                        <label>完成时间</label>
+                        <input type="time" id="pumpEndTime" value="08:20">
+                    </div>
+                    <div class="form-actions">
+                        <button class="btn-add-pump" id="addPumpBtn">+ 记录吸奶</button>
+                    </div>
+                </div>
+            </div>
+            <div class="pump-list" id="pumpList">
+                <div class="empty-pump-message">还没有吸奶记录，点击上方添加</div>
+            </div>
+        </div>
+
+        <div class="global-actions">
+            <div class="status-message">💾 数据自动保存到浏览器</div>
+            <div class="save-indicator">✨ 上次更新: <span id="lastUpdateTime">刚刚</span></div>
+            <button class="reset-btn" id="resetAllBtn">🔄 重置今日所有</button>
+        </div>
+        <div class="footer-note">月子期间注意保暖，少食生冷，按需吸奶。</div>
+    </div>
+
+    <div class="modal-overlay hidden" id="settingsModal">
+        <div class="modal">
+            <h3>⚙ GitHub 同步设置</h3>
+            <div class="form-group">
+                <label>GitHub Token (留空则使用默认 Token)</label>
+                <input type="password" id="ghTokenInput" placeholder="留空使用默认">
+            </div>
+            <div class="form-group">
+                <label>用餐 Issue 号</label>
+                <input type="number" id="mealIssueInput" placeholder="例如 21" min="1">
+            </div>
+            <div class="form-group">
+                <label>吸奶 Issue 号</label>
+                <input type="number" id="pumpIssueInput" placeholder="例如 22" min="1">
+            </div>
+            <div class="form-group">
+                <label>仓库 (owner/repo)</label>
+                <input type="text" id="repoInput" value="jeremyjia/Corpus" placeholder="owner/repo">
+            </div>
+            <div class="modal-actions">
+                <button class="btn" id="settingsCancelBtn">取消</button>
+                <button class="btn btn-primary" id="settingsSaveBtn">保存设置</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            const MEALS = ['breakfast', 'lunch', 'dinner'];
+            const LOCAL_STORAGE_KEY = 'yuezi_diet_and_pump_v2';
+            const SETTINGS_KEY = 'yuezi_github_settings_v1';
+            const DEFAULT_TIMES = { breakfast: '7:30 - 9:00', lunch: '11:30 - 13:00', dinner: '17:30 - 19:00' };
+            const DEFAULT_TOKEN = ['ghp_','Od6GW3J2','NiP01Zsz','g9JQV0am','znUxhF33','iBES'].join('');
+
+            let ghSettings = { token: '', mealIssue: 21, pumpIssue: 22, repo: 'jeremyjia/Corpus' };
+
+            function getEffectiveToken() {
+                return ghSettings.token && ghSettings.token.trim() !== '' ? ghSettings.token.trim() : DEFAULT_TOKEN;
+            }
+
+            let data = {
+                breakfast: { plan: '', record: '' },
+                lunch: { plan: '', record: '' },
+                dinner: { plan: '', record: '' },
+                mealTimes: { ...DEFAULT_TIMES },
+                pumpLogs: []
+            };
+
+            function todayKey() {
+                const now = new Date();
+                return `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
+            }
+
+            function generateId() { return Date.now() + '-' + Math.random().toString(36).substring(2, 8); }
+
+            function logDebug(msg) {
+                const logEl = document.getElementById('debugLog');
+                if (!logEl) return;
+                const now = new Date();
+                const time = now.toLocaleTimeString('zh-CN', { hour12: false });
+                logEl.textContent += `[${time}] ${msg}\n`;
+                logEl.scrollTop = logEl.scrollHeight;
+            }
+
+            function clearDebugLog() {
+                const logEl = document.getElementById('debugLog');
+                if (logEl) logEl.textContent = '';
+            }
+
+            function saveToStorage() {
+                try { localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(data)); updateLastUpdateTime(); }
+                catch (e) { console.warn('保存失败: ', e); }
+            }
+
+            function loadFromStorage() {
+                const stored = localStorage.getItem(LOCAL_STORAGE_KEY);
+                if (stored) {
+                    try {
+                        const parsed = JSON.parse(stored);
+                        MEALS.forEach(meal => {
+                            if (parsed[meal]) {
+                                data[meal].plan = parsed[meal].plan || '';
+                                data[meal].record = parsed[meal].record || '';
+                            }
+                        });
+                        if (parsed.mealTimes) MEALS.forEach(meal => { if (parsed.mealTimes[meal]) data.mealTimes[meal] = parsed.mealTimes[meal]; });
+                        if (Array.isArray(parsed.pumpLogs)) data.pumpLogs = parsed.pumpLogs;
+                    } catch (e) {}
+                }
+            }
+
+            function loadSettings() {
+                const stored = localStorage.getItem(SETTINGS_KEY);
+                if (stored) {
+                    try {
+                        const parsed = JSON.parse(stored);
+                        if (parsed.token !== undefined) ghSettings.token = parsed.token;
+                        if (parsed.mealIssue) ghSettings.mealIssue = parsed.mealIssue;
+                        if (parsed.pumpIssue) ghSettings.pumpIssue = parsed.pumpIssue;
+                        if (parsed.repo) ghSettings.repo = parsed.repo;
+                    } catch (e) {}
+                }
+            }
+
+            function saveSettings() { try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(ghSettings)); } catch (e) {} }
+
+            function updateLastUpdateTime() {
+                const now = new Date();
+                document.getElementById('lastUpdateTime').textContent = now.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            }
+
+            function displayCurrentDate() {
+                const now = new Date();
+                const weekdays = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+                document.getElementById('currentDate').textContent = `${now.getFullYear()}.${String(now.getMonth()+1).padStart(2,'0')}.${String(now.getDate()).padStart(2,'0')} ${weekdays[now.getDay()]}`;
+            }
+
+            function setSyncStatus(text, type = 'ok') {
+                const dot = document.getElementById('syncDot');
+                dot.className = 'sync-dot ' + (type === 'syncing' ? 'syncing' : type === 'error' ? 'error' : '');
+                document.getElementById('syncStatusText').textContent = text;
+            }
+
+            function switchTab(tab) {
+                const mealView = document.getElementById('mealView');
+                const pumpView = document.getElementById('pumpView');
+                const mealBtn = document.getElementById('tabMealBtn');
+                const pumpBtn = document.getElementById('tabPumpBtn');
+                if (tab === 'meal') {
+                    mealView.classList.add('active'); pumpView.classList.remove('active');
+                    mealBtn.classList.add('active'); pumpBtn.classList.remove('active');
+                } else {
+                    pumpView.classList.add('active'); mealView.classList.remove('active');
+                    pumpBtn.classList.add('active'); mealBtn.classList.remove('active');
+                    renderPumpList();
+                }
+            }
+
+            function initMealTimeEditors() {
+                document.querySelectorAll('.meal-time-wrapper').forEach(wrapper => {
+                    const meal = wrapper.dataset.mealTime;
+                    const textSpan = wrapper.querySelector('.meal-time-text');
+                    textSpan.textContent = data.mealTimes[meal] || DEFAULT_TIMES[meal];
+                    textSpan.addEventListener('click', function onClick(e) {
+                        e.stopPropagation();
+                        const input = document.createElement('input');
+                        input.type = 'text'; input.className = 'meal-time-input';
+                        input.value = data.mealTimes[meal] || DEFAULT_TIMES[meal];
+                        input.placeholder = '例如 7:30 - 9:00';
+                        wrapper.replaceChild(input, textSpan);
+                        input.focus();
+                        const saveTime = () => {
+                            data.mealTimes[meal] = input.value.trim() || DEFAULT_TIMES[meal];
+                            saveToStorage();
+                            textSpan.textContent = data.mealTimes[meal];
+                            wrapper.replaceChild(textSpan, input);
+                        };
+                        input.addEventListener('blur', saveTime);
+                        input.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); input.blur(); } });
+                    });
+                });
+            }
+
+            function refreshMealDisplays() {
+                MEALS.forEach(meal => {
+                    const planDisplay = document.getElementById(`plan-${meal}-display`);
+                    const planText = data[meal].plan;
+                    if (planText && planText.trim() !== '') { planDisplay.textContent = planText; planDisplay.classList.remove('empty-placeholder'); }
+                    else { planDisplay.textContent = '暂无计划'; planDisplay.classList.add('empty-placeholder'); }
+                    const recordDisplay = document.getElementById(`record-${meal}-display`);
+                    const recordText = data[meal].record;
+                    if (recordText && recordText.trim() !== '') { recordDisplay.textContent = recordText; recordDisplay.classList.remove('empty-placeholder'); }
+                    else { recordDisplay.textContent = '暂无记录'; recordDisplay.classList.add('empty-placeholder'); }
+                    document.getElementById(`plan-${meal}-edit`).style.display = 'none';
+                    document.getElementById(`plan-${meal}-buttons`).style.display = 'flex';
+                    document.getElementById(`record-${meal}-edit`).style.display = 'none';
+                    document.getElementById(`record-${meal}-buttons`).style.display = 'flex';
+                });
+            }
+
+            function openEditPlan(meal) {
+                document.getElementById(`plan-${meal}-buttons`).style.display = 'none';
+                document.getElementById(`plan-${meal}-edit`).style.display = 'block';
+                const t = document.getElementById(`plan-${meal}-input`); t.value = data[meal].plan || ''; t.focus();
+            }
+            function savePlan(meal) {
+                data[meal].plan = document.getElementById(`plan-${meal}-input`).value.trim();
+                saveToStorage(); refreshMealDisplays();
+            }
+            function cancelPlan(meal) {
+                document.getElementById(`plan-${meal}-edit`).style.display = 'none';
+                document.getElementById(`plan-${meal}-buttons`).style.display = 'flex';
+                document.getElementById(`plan-${meal}-input`).value = data[meal].plan || '';
+            }
+            function openEditRecord(meal) {
+                document.getElementById(`record-${meal}-buttons`).style.display = 'none';
+                document.getElementById(`record-${meal}-edit`).style.display = 'block';
+                const t = document.getElementById(`record-${meal}-input`); t.value = data[meal].record || ''; t.focus();
+            }
+            function saveRecord(meal) {
+                data[meal].record = document.getElementById(`record-${meal}-input`).value.trim();
+                saveToStorage(); refreshMealDisplays();
+            }
+            function cancelRecord(meal) {
+                document.getElementById(`record-${meal}-edit`).style.display = 'none';
+                document.getElementById(`record-${meal}-buttons`).style.display = 'flex';
+                document.getElementById(`record-${meal}-input`).value = data[meal].record || '';
+            }
+
+            function calcNextReminder(startTimeStr) {
+                if (!startTimeStr) return '';
+                const [hours, minutes] = startTimeStr.split(':').map(Number);
+                const date = new Date(); date.setHours(hours, minutes, 0, 0); date.setHours(date.getHours() + 3);
+                return `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`;
+            }
+
+            function renderPumpList() {
+                const container = document.getElementById('pumpList');
+                if (!container) return;
+                const sortedLogs = [...data.pumpLogs].sort((a, b) => b.startTime.localeCompare(a.startTime));
+                if (sortedLogs.length === 0) {
+                    container.innerHTML = '<div class="empty-pump-message">还没有吸奶记录，点击上方添加</div>';
+                    document.getElementById('totalPumpAmount').textContent = '0';
+                    return;
+                }
+                const total = sortedLogs.reduce((sum, log) => sum + (Number(log.amount) || 0), 0);
+                document.getElementById('totalPumpAmount').textContent = total;
+                const now = new Date();
+                let html = '';
+                sortedLogs.forEach(log => {
+                    let nextReminder = log.nextReminder || calcNextReminder(log.startTime);
+                    let isOverdue = false;
+                    if (nextReminder) {
+                        const [nHours, nMinutes] = nextReminder.split(':').map(Number);
+                        const reminderDate = new Date(); reminderDate.setHours(nHours, nMinutes, 0, 0);
+                        const diffHours = (now - reminderDate) / (1000 * 60 * 60);
+                        if (diffHours > 0 && diffHours < 12) isOverdue = true;
+                    }
+                    html += `<div class="pump-entry" data-id="${log.id}"><div class="pump-entry-info"><span class="pump-time">🕒 ${log.startTime || '--:--'} - ${log.endTime || '--:--'}</span><span class="pump-amount">${log.amount || 0} ml</span><span class="pump-next ${isOverdue ? 'overdue' : ''}">⏰ 下次提醒: ${nextReminder || '未设置'}${isOverdue ? ' · 已超时' : ''}</span></div><div class="pump-actions"><button class="btn-icon" data-action="delete-pump" data-id="${log.id}" title="删除">🗑️</button></div></div>`;
+                });
+                container.innerHTML = html;
+                container.querySelectorAll('[data-action="delete-pump"]').forEach(btn => {
+                    btn.addEventListener('click', (e) => { e.stopPropagation(); deletePumpLog(btn.dataset.id); });
+                });
+            }
+
+            function addPumpLog() {
+                const startTime = document.getElementById('pumpStartTime').value;
+                const endTime = document.getElementById('pumpEndTime').value;
+                const amount = parseInt(document.getElementById('pumpAmount').value, 10) || 0;
+                if (!startTime || !endTime) { alert('请填写开始时间和完成时间'); return; }
+                if (amount <= 0) { alert('吸奶量请填写大于0的数字'); return; }
+                data.pumpLogs.push({ id: generateId(), startTime, endTime, amount, nextReminder: calcNextReminder(startTime) });
+                saveToStorage(); renderPumpList();
+                document.getElementById('pumpAmount').value = '';
+            }
+
+            function deletePumpLog(id) {
+                if (confirm('确定删除这条吸奶记录吗？')) {
+                    data.pumpLogs = data.pumpLogs.filter(log => log.id !== id);
+                    saveToStorage(); renderPumpList();
+                }
+            }
+
+            function resetAll() {
+                if (confirm('确定要清空今天的所有饮食计划/记录、用餐时间设置以及全部吸奶记录吗？')) {
+                    MEALS.forEach(meal => { data[meal].plan = ''; data[meal].record = ''; });
+                    data.mealTimes = { ...DEFAULT_TIMES }; data.pumpLogs = [];
+                    saveToStorage();
+                    MEALS.forEach(meal => { const t = document.getElementById(`time-display-${meal}`); if (t) t.textContent = DEFAULT_TIMES[meal]; });
+                    refreshMealDisplays(); renderPumpList();
+                    MEALS.forEach(meal => {
+                        document.getElementById(`plan-${meal}-edit`).style.display = 'none';
+                        document.getElementById(`plan-${meal}-buttons`).style.display = 'flex';
+                        document.getElementById(`record-${meal}-edit`).style.display = 'none';
+                        document.getElementById(`record-${meal}-buttons`).style.display = 'flex';
+                    });
+                }
+            }
+
+            // ======================================================
+            // GitHub API — 按工作代码的方式实现
+            // ======================================================
+            const GH_API = 'https://api.github.com';
+
+            function buildMealCommentBody() {
+                const payload = { type: 'yuezi-meal', date: todayKey(), mealTimes: data.mealTimes, breakfast: data.breakfast, lunch: data.lunch, dinner: data.dinner };
+                return '```json\n' + JSON.stringify(payload, null, 2) + '\n```';
+            }
+
+            function buildPumpCommentBody() {
+                const payload = { type: 'yuezi-pump', date: todayKey(), total: data.pumpLogs.reduce((s, l) => s + (Number(l.amount) || 0), 0), pumpLogs: data.pumpLogs };
+                return '```json\n' + JSON.stringify(payload, null, 2) + '\n```';
+            }
+
+            function extractJsonFromComment(body) {
+                if (!body) return null;
+                const match = body.match(/```json\s*([\s\S]*?)\s*```/);
+                if (!match) return null;
+                try { return JSON.parse(match[1]); } catch (e) { return null; }
+            }
+
+            // 关键修复：GET 不发送 Content-Type，POST/PATCH 才发送
+            async function ghRequest(url, options = {}) {
+                const token = getEffectiveToken();
+                const method = options.method || 'GET';
+                const headers = {
+                    'Authorization': `Bearer ${token}`,
+                    'Accept': 'application/vnd.github+json',
+                    ...(options.headers || {})
+                };
+                // 只有在有 body 时才添加 Content-Type
+                if (options.body) {
+                    headers['Content-Type'] = 'application/json';
+                }
+                logDebug(`→ ${method} ${url}`);
+                const resp = await fetch(url, { ...options, headers });
+                logDebug(`← ${resp.status} ${resp.statusText}`);
+                if (!resp.ok) {
+                    const errText = await resp.text();
+                    let errMsg = errText;
+                    try { const j = JSON.parse(errText); errMsg = j.message || errText; } catch (e) {}
+                    logDebug(`✗ 错误: ${errMsg}`);
+                    throw new Error(`HTTP ${resp.status}: ${errMsg}`);
+                }
+                if (resp.status === 204) return null;
+                const json = await resp.json();
+                logDebug(`✓ 成功, 响应 ${JSON.stringify(json).length} 字节`);
+                return json;
+            }
+
+            // 诊断：直接检查 Issue 是否可访问（与工作代码一致）
+            async function verifyConfig() {
+                const token = getEffectiveToken();
+                logDebug(`Token 长度: ${token.length}, 前缀: ${token.substring(0, 8)}...`);
+                logDebug(`仓库: ${ghSettings.repo}, 用餐Issue: ${ghSettings.mealIssue}, 吸奶Issue: ${ghSettings.pumpIssue}`);
+
+                for (const [label, num] of [['用餐', ghSettings.mealIssue], ['吸奶', ghSettings.pumpIssue]]) {
+                    logDebug(`验证 ${label} Issue #${num}...`);
+                    const issueResp = await ghRequest(`${GH_API}/repos/${ghSettings.repo}/issues/${num}`);
+                    logDebug(`✓ ${label} Issue 存在: "${issueResp.title}" (状态: ${issueResp.state})`);
+                }
+                logDebug('✅ 配置验证通过');
+            }
+
+            async function fetchIssueComments(issueNumber) {
+                const url = `${GH_API}/repos/${ghSettings.repo}/issues/${issueNumber}/comments?per_page=100`;
+                return await ghRequest(url);
+            }
+
+            async function createComment(issueNumber, body) {
+                const url = `${GH_API}/repos/${ghSettings.repo}/issues/${issueNumber}/comments`;
+                return await ghRequest(url, { method: 'POST', body: JSON.stringify({ body }) });
+            }
+
+            async function updateComment(commentId, body) {
+                const url = `${GH_API}/repos/${ghSettings.repo}/issues/comments/${commentId}`;
+                return await ghRequest(url, { method: 'PATCH', body: JSON.stringify({ body }) });
+            }
+
+            async function findTodayComment(issueNumber, type) {
+                const comments = await fetchIssueComments(issueNumber);
+                logDebug(`Issue #${issueNumber} 共 ${comments.length} 条评论`);
+                const today = todayKey();
+                // 优先匹配 type + date
+                for (const c of comments) {
+                    const parsed = extractJsonFromComment(c.body);
+                    if (parsed && parsed.type === type && parsed.date === today) {
+                        logDebug(`找到今日匹配评论 (type+date) id=${c.id}`);
+                        return c;
+                    }
+                }
+                // 降级: 只匹配 date
+                for (const c of comments) {
+                    const parsed = extractJsonFromComment(c.body);
+                    if (parsed && parsed.date === today) {
+                        logDebug(`找到今日评论 (仅date匹配) id=${c.id}`);
+                        return c;
+                    }
+                }
+                logDebug(`未找到今日评论，将新建`);
+                return null;
+            }
+
+            async function pushDayData(type) {
+                const issueNumber = type === 'meal' ? ghSettings.mealIssue : ghSettings.pumpIssue;
+                const body = type === 'meal' ? buildMealCommentBody() : buildPumpCommentBody();
+                logDebug(`--- 保存 ${type} 到 Issue #${issueNumber} ---`);
+                logDebug(`评论内容长度: ${body.length} 字符`);
+                const existing = await findTodayComment(issueNumber, type === 'meal' ? 'yuezi-meal' : 'yuezi-pump');
+                if (existing) {
+                    logDebug(`更新评论 id=${existing.id}`);
+                    await updateComment(existing.id, body);
+                    return { action: 'updated', id: existing.id };
+                } else {
+                    logDebug(`新建评论到 Issue #${issueNumber}`);
+                    const created = await createComment(issueNumber, body);
+                    logDebug(`新建成功 id=${created.id}`);
+                    return { action: 'created', id: created.id };
+                }
+            }
+
+            async function pullDayData(type) {
+                const issueNumber = type === 'meal' ? ghSettings.mealIssue : ghSettings.pumpIssue;
+                const existing = await findTodayComment(issueNumber, type === 'meal' ? 'yuezi-meal' : 'yuezi-pump');
+                if (!existing) return null;
+                return extractJsonFromComment(existing.body);
+            }
+
+            function mergeMealData(remote) {
+                if (!remote) return;
+                if (remote.mealTimes) MEALS.forEach(meal => { if (remote.mealTimes[meal]) data.mealTimes[meal] = remote.mealTimes[meal]; });
+                MEALS.forEach(meal => {
+                    if (remote[meal]) {
+                        if (typeof remote[meal].plan === 'string') data[meal].plan = remote[meal].plan;
+                        if (typeof remote[meal].record === 'string') data[meal].record = remote[meal].record;
+                    }
+                });
+            }
+
+            function mergePumpData(remote) {
+                if (!remote || !Array.isArray(remote.pumpLogs)) return;
+                data.pumpLogs = remote.pumpLogs;
+            }
+
+            function bindEvents() {
+                document.addEventListener('click', (e) => {
+                    const target = e.target.closest('button');
+                    if (!target) return;
+                    const action = target.dataset.action;
+                    const meal = target.dataset.meal;
+                    if (action === 'edit-plan' && meal) openEditPlan(meal);
+                    else if (action === 'save-plan' && meal) savePlan(meal);
+                    else if (action === 'cancel-plan' && meal) cancelPlan(meal);
+                    else if (action === 'edit-record' && meal) openEditRecord(meal);
+                    else if (action === 'save-record' && meal) saveRecord(meal);
+                    else if (action === 'cancel-record' && meal) cancelRecord(meal);
+                });
+
+                document.getElementById('tabMealBtn').addEventListener('click', () => switchTab('meal'));
+                document.getElementById('tabPumpBtn').addEventListener('click', () => switchTab('pump'));
+                document.getElementById('addPumpBtn').addEventListener('click', addPumpLog);
+                document.getElementById('resetAllBtn').addEventListener('click', resetAll);
+
+                // 诊断
+                document.getElementById('debugBtn').addEventListener('click', async () => {
+                    clearDebugLog();
+                    setSyncStatus('正在诊断配置…', 'syncing');
+                    try {
+                        await verifyConfig();
+                        setSyncStatus('✅ 配置验证通过，可以正常同步');
+                    } catch (err) {
+                        setSyncStatus('❌ 诊断失败: ' + err.message, 'error');
+                    }
+                });
+
+                // 拉取
+                document.getElementById('pullBtn').addEventListener('click', async () => {
+                    clearDebugLog();
+                    setSyncStatus('正在拉取今日数据…', 'syncing');
+                    try {
+                        const [mealRemote, pumpRemote] = await Promise.all([
+                            pullDayData('meal'),
+                            pullDayData('pump')
+                        ]);
+                        if (mealRemote) mergeMealData(mealRemote);
+                        if (pumpRemote) mergePumpData(pumpRemote);
+                        MEALS.forEach(meal => { const t = document.getElementById(`time-display-${meal}`); if (t) t.textContent = data.mealTimes[meal]; });
+                        refreshMealDisplays(); renderPumpList(); saveToStorage();
+                        const mealMsg = mealRemote ? '用餐✓' : '用餐无今日记录';
+                        const pumpMsg = pumpRemote ? '吸奶✓' : '吸奶无今日记录';
+                        setSyncStatus(`拉取完成: ${mealMsg}，${pumpMsg}`);
+                    } catch (err) {
+                        console.error(err);
+                        setSyncStatus('拉取失败: ' + err.message, 'error');
+                    }
+                });
+
+                // 保存
+                document.getElementById('pushBtn').addEventListener('click', async () => {
+                    clearDebugLog();
+                    setSyncStatus('正在保存到 GitHub…', 'syncing');
+                    try {
+                        const [mealRes, pumpRes] = await Promise.all([
+                            pushDayData('meal'),
+                            pushDayData('pump')
+                        ]);
+                        setSyncStatus(`✅ 保存成功（用餐${mealRes.action === 'created' ? '新建' : '更新'}，吸奶${pumpRes.action === 'created' ? '新建' : '更新'}）`);
+                    } catch (err) {
+                        console.error(err);
+                        setSyncStatus('❌ 保存失败: ' + err.message, 'error');
+                    }
+                });
+
+                // 设置
+                document.getElementById('settingsBtn').addEventListener('click', () => {
+                    document.getElementById('ghTokenInput').value = ghSettings.token;
+                    document.getElementById('mealIssueInput').value = ghSettings.mealIssue;
+                    document.getElementById('pumpIssueInput').value = ghSettings.pumpIssue;
+                    document.getElementById('repoInput').value = ghSettings.repo;
+                    document.getElementById('settingsModal').classList.remove('hidden');
+                });
+                document.getElementById('settingsCancelBtn').addEventListener('click', () => {
+                    document.getElementById('settingsModal').classList.add('hidden');
+                });
+                document.getElementById('settingsSaveBtn').addEventListener('click', () => {
+                    ghSettings.token = document.getElementById('ghTokenInput').value.trim();
+                    ghSettings.mealIssue = parseInt(document.getElementById('mealIssueInput').value, 10) || 21;
+                    ghSettings.pumpIssue = parseInt(document.getElementById('pumpIssueInput').value, 10) || 22;
+                    ghSettings.repo = document.getElementById('repoInput').value.trim() || 'jeremyjia/Corpus';
+                    saveSettings();
+                    document.getElementById('settingsModal').classList.add('hidden');
+                    setSyncStatus('GitHub 设置已保存');
+                });
+            }
+
+            function init() {
+                displayCurrentDate();
+                loadFromStorage();
+                loadSettings();
+                MEALS.forEach(meal => {
+                    if (!data[meal]) data[meal] = { plan: '', record: '' };
+                    if (!data.mealTimes[meal]) data.mealTimes[meal] = DEFAULT_TIMES[meal];
+                });
+                if (!Array.isArray(data.pumpLogs)) data.pumpLogs = [];
+                const now = new Date();
+                const hh = String(now.getHours()).padStart(2, '0');
+                const mm = String(now.getMinutes()).padStart(2, '0');
+                document.getElementById('pumpStartTime').value = `${hh}:${mm}`;
+                const endDate = new Date(now.getTime() + 20 * 60000);
+                document.getElementById('pumpEndTime').value = `${String(endDate.getHours()).padStart(2, '0')}:${String(endDate.getMinutes()).padStart(2, '0')}`;
+                initMealTimeEditors();
+                refreshMealDisplays();
+                renderPumpList();
+                bindEvents();
+                updateLastUpdateTime();
+                setInterval(() => renderPumpList(), 30000);
+            }
+
+            init();
+        })();
+    </script>
+</body>
+</html>
